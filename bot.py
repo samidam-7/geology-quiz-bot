@@ -2076,22 +2076,21 @@ async def handle_answer(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await _show_owner_features(update)
         return
 
-    # ── إشعار المشرف عند كتابة أي مستخدم ────────
-    if user.id not in ADMIN_IDS:
+    # ── إشعار المشرف عند كلمات مخصصة فقط ───────
+    WATCH_WORDS = {"اختبار", "سامي"}
+    if user.id not in ADMIN_IDS and text_lower.strip() in WATCH_WORDS:
         name  = user.first_name or "بدون اسم"
         uname = f"@{user.username}" if user.username else "بدون يوزرنيم"
         link  = f"[{name}](tg://user?id={user.id})"
-        short = (text[:80] + "…") if len(text) > 80 else text
         for admin_id in ADMIN_IDS:
             try:
                 await context.bot.send_message(
                     chat_id=admin_id,
                     text=(
-                        f"💬 *رسالة واردة*\n\n"
+                        f"🔔 *كتب كلمة مراقَبة:* `{text.strip()}`\n\n"
                         f"👤 {link}\n"
                         f"🔗 {uname}\n"
-                        f"🆔 `{user.id}`\n\n"
-                        f"📨 {short}"
+                        f"🆔 `{user.id}`"
                     ),
                     parse_mode="Markdown",
                     disable_web_page_preview=True,
