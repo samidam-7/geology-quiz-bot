@@ -1768,7 +1768,10 @@ async def _send_normal_question(chat_id: int, context: ContextTypes.DEFAULT_TYPE
         await finish_quiz(chat_id, context)
         return
 
-    q        = state["questions"][idx]
+    # خلط خيارات هذا السؤال عشوائياً وحفظ الترتيب الجديد
+    q = _shuffle_question_choices(state["questions"][idx])
+    state["questions"][idx] = q
+
     keyboard = _answer_keyboard(idx)
     msg = await context.bot.send_message(
         chat_id=chat_id,
@@ -1801,6 +1804,10 @@ async def _send_drawing_question(chat_id: int, context: ContextTypes.DEFAULT_TYP
     qs      = drawing["questions"]
     q       = qs[q_idx]
     total_q = len(qs)
+
+    # خلط خيارات هذا السؤال عشوائياً وحفظ الترتيب الجديد
+    q = _shuffle_question_choices(q)
+    drawings[d_idx]["questions"][q_idx] = q
 
     clean_text = q.get("q_text") or q.get("question") or q.get("question_text", "")
     opt_a = q.get("option_a", "")
@@ -1845,6 +1852,32 @@ def _format_question(q: dict, num: int, total: int) -> str:
         body = raw
 
     return f"📝 *سؤال {num}/{total}:*\n\n{body}"
+
+
+def _shuffle_question_choices(q: dict) -> dict:
+    """يعيد نسخة من السؤال مع خلط الخيارات وتحديث حرف الإجابة الصحيحة تلقائياً."""
+    letters     = ["a", "b", "c", "d"]
+    option_keys = ["option_a", "option_b", "option_c", "option_d"]
+    options     = [q.get(k, "") for k in option_keys]
+
+    correct = (q.get("answer") or q.get("correct_answer", "")).lower().strip()
+    correct_idx  = {"a": 0, "b": 1, "c": 2, "d": 3}.get(correct, 0)
+    correct_text = options[correct_idx]
+
+    indices  = [0, 1, 2, 3]
+    random.shuffle(indices)
+    shuffled = [options[i] for i in indices]
+
+    # الخيار الصحيح: أين وصل بعد الخلط؟
+    new_correct = letters[shuffled.index(correct_text)]
+
+    new_q = dict(q)
+    for i, key in enumerate(option_keys):
+        new_q[key] = shuffled[i]
+    new_q["answer"] = new_correct
+    if "correct_answer" in new_q:
+        new_q["correct_answer"] = new_correct
+    return new_q
 
 
 def _answer_keyboard(q_idx: int) -> InlineKeyboardMarkup:
