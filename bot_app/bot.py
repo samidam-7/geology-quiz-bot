@@ -1558,7 +1558,6 @@ def main_menu_keyboard() -> InlineKeyboardMarkup:
         [InlineKeyboardButton("🪨 جيولوجيا",       callback_data="cat_geo")],
         [InlineKeyboardButton("🇬🇧 إنجليزي 1",     callback_data="cat_english")],
         [InlineKeyboardButton("🧬 حيوان 2",         callback_data="cat_hay2")],
-        [InlineKeyboardButton("🦠 دورات حيوان 1",  callback_data="cat_hay1")],
     ])
 
 
